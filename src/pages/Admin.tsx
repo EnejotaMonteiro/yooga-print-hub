@@ -18,6 +18,7 @@ import { ScaleProcessFormDialog } from "@/components/admin/ScaleProcessFormDialo
 import { FiscalUtilityFormDialog } from "@/components/admin/FiscalUtilityFormDialog";
 import { FiscalTutorialFormDialog } from "@/components/admin/FiscalTutorialFormDialog";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAdmin } from "@/hooks/use-admin";
 
 const Admin = () => {
   const navigate = useNavigate();
