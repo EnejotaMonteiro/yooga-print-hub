@@ -55,13 +55,13 @@ const PrintersPage = () => {
     };
   }, []);
 
-  const handleEditPrinter = (printerId: string) => {
+  const handleEditPrinter = useCallback((printerId: string) => {
     const printerToEdit = printers?.find(p => p.id === printerId);
     if (printerToEdit) {
       setSelectedPrinterForEdit(printerToEdit);
       setEditDialogOpen(true);
     }
-  };
+  }, [printers]);
 
   // Função onDragEnd agora pode receber um DropResult (do grid principal) ou uma lista reordenada (do sheet)
   const onDragEnd = async (result: DropResult | null, reorderedList?: Printer[]) => {
