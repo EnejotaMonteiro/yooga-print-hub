@@ -109,9 +109,11 @@ const PrintersPage = () => {
     }
   };
 
-  const filteredPrinters = printers?.filter(printer =>
-    printer.nome.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const deferredSearch = useDeferredValue(searchTerm);
+  const filteredPrinters = useMemo(() => {
+    const term = deferredSearch.toLowerCase();
+    return (printers ?? []).filter((p) => p.nome.toLowerCase().includes(term));
+  }, [printers, deferredSearch]);
 
   return (
     <div className="container mx-auto px-4 py-8 md:pl-8">
