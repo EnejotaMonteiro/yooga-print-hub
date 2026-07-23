@@ -142,32 +142,36 @@ const PrintersPage = () => {
             </a>
           )}
           <SocketStatus />
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={() => setOrderSheetOpen(true)}
-            title="Reordenar impressoras (lista)"
-          >
-            <ListOrdered className="w-4 h-4" />
-          </Button>
-          <Button
-            variant={isDragModeActive ? "default" : "outline"}
-            size="icon"
-            onClick={() => setIsDragModeActive(prev => !prev)}
-            title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
-          >
-            <GripVertical className="w-4 h-4" />
-          </Button>
-          <Button
-            className="flex items-center gap-2"
-            onClick={() => {
-              setSelectedPrinterForEdit(null);
-              setEditDialogOpen(true);
-            }}
-          >
-            <Plus className="w-4 h-4" />
-            Adicionar Impressora
-          </Button>
+          {isAdmin && (
+            <>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => setOrderSheetOpen(true)}
+                title="Reordenar impressoras (lista)"
+              >
+                <ListOrdered className="w-4 h-4" />
+              </Button>
+              <Button
+                variant={isDragModeActive ? "default" : "outline"}
+                size="icon"
+                onClick={() => setIsDragModeActive(prev => !prev)}
+                title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
+              >
+                <GripVertical className="w-4 h-4" />
+              </Button>
+              <Button
+                className="flex items-center gap-2"
+                onClick={() => {
+                  setSelectedPrinterForEdit(null);
+                  setEditDialogOpen(true);
+                }}
+              >
+                <Plus className="w-4 h-4" />
+                Adicionar Impressora
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
