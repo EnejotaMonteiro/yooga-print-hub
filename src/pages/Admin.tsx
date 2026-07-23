@@ -18,21 +18,22 @@ import { ScaleProcessFormDialog } from "@/components/admin/ScaleProcessFormDialo
 import { FiscalUtilityFormDialog } from "@/components/admin/FiscalUtilityFormDialog";
 import { FiscalTutorialFormDialog } from "@/components/admin/FiscalTutorialFormDialog";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAdmin } from "@/hooks/use-admin";
 
 const Admin = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { isAdmin, loading: adminLoading } = useAdmin();
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [addPrinterDialogOpen, setAddPrinterDialogOpen] = useState(false);
   const [addTutorialDialogOpen, setAddTutorialDialogOpen] = useState(false);
-  // Removido: const [addScaleProcessDialogOpen, setAddScaleProcessDialogOpen] = useState(false);
   const [logoSettingsDialogOpen, setLogoSettingsDialogOpen] = useState(false);
 
   useEffect(() => {
     const checkAuth = async () => {
       const { data: { session } } = await supabase.auth.getSession();
-      
+
       if (!session) {
         toast.error("Acesso negado", {
           description: "Você precisa estar logado para acessar esta área",
@@ -40,13 +41,22 @@ const Admin = () => {
         navigate("/login");
         return;
       }
-      
+
       setUser(session.user);
       setLoading(false);
     };
-    
+
     checkAuth();
   }, [navigate]);
+
+  useEffect(() => {
+    if (!loading && !adminLoading && user && !isAdmin) {
+      toast.error("Acesso negado", {
+        description: "Apenas administradores podem acessar esta área",
+      });
+      navigate("/");
+    }
+  }, [loading, adminLoading, user, isAdmin, navigate]);
 
   const handleLogout = async () => {
     try {
@@ -96,7 +106,18 @@ const Admin = () => {
     );
   }
 
-  if (!user) {
+  if (loading || adminLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Carregando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user || !isAdmin) {
     return null;
   }
 
