@@ -207,7 +207,7 @@ const PrintersPage = () => {
                           downloadUrl={printer.download_url}
                           networkConnection={printer.conexao_rede}
                           recommendedWindows={printer.windows_recomendado}
-                          isAdmin={true}
+                          isAdmin={isAdmin}
                           onEdit={handleEditPrinter}
                           innerRef={provided.innerRef}
                           draggableProps={provided.draggableProps}
