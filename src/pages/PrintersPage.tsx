@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useCallback, useDeferredValue } from "react";
 import { PrinterCard } from "@/components/PrinterCard";
 import { SearchBar } from "@/components/SearchBar";
 import { SocketStatus } from "@/components/SocketStatus";
@@ -55,13 +55,13 @@ const PrintersPage = () => {
     };
   }, []);
 
-  const handleEditPrinter = (printerId: string) => {
+  const handleEditPrinter = useCallback((printerId: string) => {
     const printerToEdit = printers?.find(p => p.id === printerId);
     if (printerToEdit) {
       setSelectedPrinterForEdit(printerToEdit);
       setEditDialogOpen(true);
     }
-  };
+  }, [printers]);
 
   // Função onDragEnd agora pode receber um DropResult (do grid principal) ou uma lista reordenada (do sheet)
   const onDragEnd = async (result: DropResult | null, reorderedList?: Printer[]) => {
@@ -109,9 +109,11 @@ const PrintersPage = () => {
     }
   };
 
-  const filteredPrinters = printers?.filter(printer =>
-    printer.nome.toLowerCase().includes(searchTerm.toLowerCase())
-  ) || [];
+  const deferredSearch = useDeferredValue(searchTerm);
+  const filteredPrinters = useMemo(() => {
+    const term = deferredSearch.toLowerCase();
+    return (printers ?? []).filter((p) => p.nome.toLowerCase().includes(term));
+  }, [printers, deferredSearch]);
 
   return (
     <div className="container mx-auto px-4 py-8 md:pl-8">
