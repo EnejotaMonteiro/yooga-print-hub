@@ -24,6 +24,7 @@ const PrintersPage = () => {
   const [orderSheetOpen, setOrderSheetOpen] = useState(false);
 
   const queryClient = useQueryClient();
+  const { isAdmin } = useAdmin();
 
   const { data: printers, isLoading: loadingPrinters } = useQuery<Printer[]>({
     queryKey: ["printers"],
