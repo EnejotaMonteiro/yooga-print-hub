@@ -1,7 +1,8 @@
+import { memo, useCallback, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Edit, GripVertical, Printer as PrinterIconPlaceholder } from "lucide-react";
-import { convertToEmbedUrl } from "@/lib/utils";
+import { Download, Edit, GripVertical, Play, Printer as PrinterIconPlaceholder } from "lucide-react";
+import { convertToEmbedUrl, extractYouTubeVideoId } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 interface PrinterCardProps {
@@ -17,12 +18,12 @@ interface PrinterCardProps {
 
   innerRef?: (element: HTMLElement | null) => void;
   draggableProps?: any;
-  dragHandleProps?: any; // Esta prop será aplicada ao Card
+  dragHandleProps?: any;
   isDragModeActive: boolean;
-  isDragging?: boolean; // Adicionado para estilo visual durante o arrasto
+  isDragging?: boolean;
 }
 
-export const PrinterCard = ({
+const PrinterCardComponent = ({
   name,
   videoUrl,
   downloadUrl,
@@ -34,33 +35,41 @@ export const PrinterCard = ({
   imageUrl,
   innerRef,
   draggableProps,
-  dragHandleProps, // Esta prop é agora para o Card
+  dragHandleProps,
   isDragModeActive,
   isDragging,
 }: PrinterCardProps) => {
-  const handleDownload = () => {
-    window.open(downloadUrl, '_blank');
-  };
+  const [videoActive, setVideoActive] = useState(false);
+  const youtubeId = videoUrl ? extractYouTubeVideoId(videoUrl) : null;
+  const thumbnail = youtubeId
+    ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
+    : imageUrl;
+
+  const handleDownload = useCallback(() => {
+    window.open(downloadUrl, "_blank", "noopener,noreferrer");
+  }, [downloadUrl]);
+
+  const handleEdit = useCallback(() => onEdit(id), [onEdit, id]);
+  const handlePlay = useCallback(() => setVideoActive(true), []);
 
   return (
-    <Card 
+    <Card
       className={cn(
-        `group overflow-hidden bg-card/80 backdrop-blur-sm border-border/20 shadow-elegant relative transition-smooth`,
-        isDragging ? "border-primary shadow-glow z-[100] rotate-3 scale-105" : "hover:scale-105", // Aumentado z-index e rotação, adicionado scale
-        isDragModeActive && "cursor-grab" // Indica que o cartão é arrastável
+        `group overflow-hidden bg-card/80 backdrop-blur-sm border-border/20 shadow-elegant relative transition-smooth will-change-transform`,
+        isDragging ? "border-primary shadow-glow z-[100] rotate-3 scale-105" : "hover:scale-[1.02]",
+        isDragModeActive && "cursor-grab"
       )}
       ref={innerRef}
       {...draggableProps}
-      {...(isDragModeActive ? dragHandleProps : {})} // Aplica dragHandleProps ao Card inteiro condicionalmente
+      {...(isDragModeActive ? dragHandleProps : {})}
     >
       {isAdmin && (
         <div className="absolute top-2 right-2 flex gap-1 z-10">
           {isDragModeActive && (
-            // O GripVertical agora é apenas um indicador visual, não o handle exclusivo de arrasto
             <div
               className={cn(
                 "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium",
-                "h-8 w-8 bg-background/80 hover:bg-background cursor-grab",
+                "h-8 w-8 bg-background/80 hover:bg-background cursor-grab"
               )}
               title="Arrastar para reordenar"
             >
@@ -70,7 +79,7 @@ export const PrinterCard = ({
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => onEdit(id)}
+            onClick={handleEdit}
             className="bg-background/80 hover:bg-background"
             title="Editar impressora"
           >
@@ -79,18 +88,41 @@ export const PrinterCard = ({
         </div>
       )}
       <CardContent className="p-0">
-        <div className="aspect-video overflow-hidden printer-media-wrapper">
-          {videoUrl ? (
+        <div className="aspect-video overflow-hidden printer-media-wrapper bg-muted">
+          {videoUrl && videoActive ? (
             <iframe
-              src={convertToEmbedUrl(videoUrl)}
+              src={`${convertToEmbedUrl(videoUrl)}?autoplay=1&rel=0`}
               title={`${name} - Configuração e Funcionamento`}
               className="w-full h-full rounded-t-lg"
               frameBorder="0"
+              loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
             />
-          ) : imageUrl ? (
-            <img src={imageUrl} alt={name} className="w-full h-full object-cover rounded-t-lg" />
+          ) : thumbnail ? (
+            <button
+              type="button"
+              onClick={videoUrl ? handlePlay : undefined}
+              className="relative w-full h-full block group/thumb"
+              aria-label={videoUrl ? `Reproduzir vídeo de ${name}` : name}
+            >
+              <img
+                src={thumbnail}
+                alt={name}
+                loading="lazy"
+                decoding="async"
+                width={480}
+                height={270}
+                className="w-full h-full object-cover rounded-t-lg"
+              />
+              {videoUrl && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/thumb:bg-black/30 transition-colors">
+                  <span className="rounded-full bg-primary/90 p-4 shadow-elegant">
+                    <Play className="w-6 h-6 text-primary-foreground fill-current" />
+                  </span>
+                </span>
+              )}
+            </button>
           ) : (
             <div className="w-full h-full bg-muted flex items-center justify-center rounded-t-lg">
               <PrinterIconPlaceholder className="w-12 h-12 text-muted-foreground" />
@@ -107,7 +139,7 @@ export const PrinterCard = ({
             <Download className="w-4 h-4 mr-2" />
             Download Driver
           </Button>
-          
+
           <div className="text-sm text-muted-foreground">
             <strong>Windows recomendado:</strong> {recommendedWindows}
           </div>
@@ -116,3 +148,5 @@ export const PrinterCard = ({
     </Card>
   );
 };
+
+export const PrinterCard = memo(PrinterCardComponent);
