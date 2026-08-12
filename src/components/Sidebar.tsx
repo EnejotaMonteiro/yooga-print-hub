@@ -258,7 +258,7 @@ export const Sidebar = () => {
           </>
         )}
       </nav>
-      <div className="mt-auto py-4 bg-gradient-primary text-white flex flex-col gap-2">
+      <div className="mt-auto py-4 border-t border-sidebar-border bg-card/60 text-foreground flex flex-col gap-2">
         <div className="flex items-center justify-center group-hover:justify-end group-hover:gap-2 px-4">
           <AppModeToggle />
           <ThemeToggle />
