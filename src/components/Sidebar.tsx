@@ -39,11 +39,11 @@ const SidebarLink = ({ to, icon, label, end, isSidebarExpanded }: SidebarLinkPro
     end={end}
     className={({ isActive }) =>
       cn(
-        "flex items-center rounded-lg transition-all duration-500 ease-in-out",
-        isSidebarExpanded ? "w-full" : "w-10 group-hover:w-full", // Aplica a largura base e a transição de hover para todos os links
-        isActive 
-          ? "bg-primary/10 text-primary font-semibold" // Estilo para link ativo
-          : "text-muted-foreground hover:text-foreground group-hover:bg-transparent group-hover:text-foreground" // Estilo para link inativo
+        "relative flex items-center rounded-xl border border-transparent transition-all duration-300 ease-in-out",
+        isSidebarExpanded ? "w-full" : "w-10 group-hover:w-full",
+        isActive
+          ? "bg-primary/10 text-primary border-primary/30 font-semibold shadow-glow"
+          : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
       )
     }
   >
@@ -52,7 +52,7 @@ const SidebarLink = ({ to, icon, label, end, isSidebarExpanded }: SidebarLinkPro
     </div>
     <span
       className={cn(
-        "overflow-hidden whitespace-nowrap transition-all duration-500 ease-in-out",
+        "overflow-hidden whitespace-nowrap text-sm transition-all duration-300 ease-in-out",
         isSidebarExpanded
           ? "opacity-100 max-w-full ml-2"
           : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full group-hover:ml-2"
@@ -62,6 +62,7 @@ const SidebarLink = ({ to, icon, label, end, isSidebarExpanded }: SidebarLinkPro
     </span>
   </NavLink>
 );
+
 
 export const Sidebar = () => {
   const navigate = useNavigate();
