@@ -271,7 +271,7 @@ export const Sidebar = () => {
                   size="icon"
                   title="Painel Admin"
                   className={cn(
-                    "text-white hover:bg-white/20 transition-all duration-500 ease-in-out",
+                    "text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-500 ease-in-out",
                     isSidebarExpanded
                       ? "opacity-100 max-w-full"
                       : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full"
@@ -282,7 +282,7 @@ export const Sidebar = () => {
               )}
               <Button onClick={handleLogout} variant="ghost" size="icon" title="Sair"
                       className={cn(
-                        "text-white hover:bg-white/20 transition-all duration-500 ease-in-out",
+                        "text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-500 ease-in-out",
                         isSidebarExpanded
                           ? "opacity-100 max-w-full"
                           : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full"
@@ -293,7 +293,7 @@ export const Sidebar = () => {
           ) : (
             <Button onClick={() => navigate("/login")} variant="ghost" size="icon" title="Login Admin"
                     className={cn(
-                      "text-white hover:bg-white/20 transition-all duration-500 ease-in-out",
+                      "text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-500 ease-in-out",
                       isSidebarExpanded
                         ? "opacity-100 max-w-full"
                         : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full"
