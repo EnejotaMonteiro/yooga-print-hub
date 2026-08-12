@@ -18,6 +18,11 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				sans: ['"Work Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+				display: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+				mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+			},
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',

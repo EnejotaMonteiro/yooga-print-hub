@@ -110,9 +110,14 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
     background: var(--gradient-subtle);
+    background-attachment: fixed;
     min-height: 100vh;
+  }
+
+  h1, h2, h3, .font-display {
+    @apply font-display tracking-tight;
   }
 
   /* Custom utility classes */
@@ -132,8 +137,26 @@ All colors MUST be HSL.
     transition: var(--transition-smooth);
   }
 
-  /* Removidas as regras CSS anteriores para pointer-events do iframe */
+  .surface-panel {
+    @apply bg-card border border-border rounded-2xl;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.6);
+  }
 }
+
 
 @layer components {
   /* Estilo para o placeholder do react-beautiful-dnd */
