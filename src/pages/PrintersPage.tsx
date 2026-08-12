@@ -118,62 +118,70 @@ const PrintersPage = () => {
   }, [printers, deferredSearch]);
 
   return (
-    <div className="container mx-auto px-4 py-8 md:pl-8">
-      <h1 className="text-3xl font-bold text-foreground mb-8 flex items-center gap-3">
-        <PrinterIcon className="h-7 w-7 text-primary" /> {/* Ícone da impressora adicionado aqui */}
-        Impressoras
-      </h1>
+    <div className="px-6 md:px-10 py-8">
+      <header className="sticky top-0 z-30 -mx-6 md:-mx-10 mb-8 px-6 md:px-10 py-5 bg-background/80 backdrop-blur-xl border-b border-border">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div>
+            <p className="text-[11px] font-display uppercase tracking-[0.2em] text-muted-foreground mb-1">
+              YooPrint / Drivers
+            </p>
+            <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
+              <PrinterIcon className="h-6 w-6 text-primary" />
+              Impressoras
+            </h1>
+          </div>
 
-      <div className="flex flex-col items-center gap-4 mb-8">
-        <div className="w-full max-w-md">
-          <SearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
-        </div>
-        <div className="flex items-center justify-center gap-4">
-          {showDownloadAllButton && (
-            <a 
-              href="https://drive.google.com/drive/folders/1-pro0D_-06g22xL_1o2N5UAMCGiRAEol?usp=drive_link" 
-              target="_blank" 
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="w-full sm:w-64">
+              <SearchBar searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+            </div>
+            <a
+              href="https://drive.google.com/drive/folders/1-pro0D_-06g22xL_1o2N5UAMCGiRAEol?usp=drive_link"
+              target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="outline" size="sm" className="flex items-center gap-2">
+              <Button variant="outline" size="sm" className="rounded-xl flex items-center gap-2">
                 <Download className="w-4 h-4" />
                 <span className="hidden sm:inline">Download Todos</span>
               </Button>
             </a>
-          )}
-          <SocketStatus />
-          {isAdmin && (
-            <>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setOrderSheetOpen(true)}
-                title="Reordenar impressoras (lista)"
-              >
-                <ListOrdered className="w-4 h-4" />
-              </Button>
-              <Button
-                variant={isDragModeActive ? "default" : "outline"}
-                size="icon"
-                onClick={() => setIsDragModeActive(prev => !prev)}
-                title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
-              >
-                <GripVertical className="w-4 h-4" />
-              </Button>
-              <Button
-                className="flex items-center gap-2"
-                onClick={() => {
-                  setSelectedPrinterForEdit(null);
-                  setEditDialogOpen(true);
-                }}
-              >
-                <Plus className="w-4 h-4" />
-                Adicionar Impressora
-              </Button>
-            </>
-          )}
+            <SocketStatus />
+            {isAdmin && (
+              <>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-xl"
+                  onClick={() => setOrderSheetOpen(true)}
+                  title="Reordenar impressoras (lista)"
+                >
+                  <ListOrdered className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant={isDragModeActive ? "default" : "outline"}
+                  size="icon"
+                  className="rounded-xl"
+                  onClick={() => setIsDragModeActive(prev => !prev)}
+                  title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
+                >
+                  <GripVertical className="w-4 h-4" />
+                </Button>
+                <Button
+                  className="rounded-xl flex items-center gap-2"
+                  onClick={() => {
+                    setSelectedPrinterForEdit(null);
+                    setEditDialogOpen(true);
+                  }}
+                >
+                  <Plus className="w-4 h-4" />
+                  <span className="hidden sm:inline">Adicionar</span>
+                </Button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
+      </header>
+
 
       {/* Printers Grid */}
       <div className="pb-16">
@@ -187,7 +195,7 @@ const PrintersPage = () => {
             <Droppable droppableId="printers-list">
               {(provided) => (
                 <div
-                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto printers-droppable-area"
+                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto printers-droppable-area"
                   {...provided.droppableProps}
                   ref={provided.innerRef}
                 >

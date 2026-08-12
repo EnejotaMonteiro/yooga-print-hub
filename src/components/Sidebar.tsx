@@ -39,11 +39,11 @@ const SidebarLink = ({ to, icon, label, end, isSidebarExpanded }: SidebarLinkPro
     end={end}
     className={({ isActive }) =>
       cn(
-        "flex items-center rounded-lg transition-all duration-500 ease-in-out",
-        isSidebarExpanded ? "w-full" : "w-10 group-hover:w-full", // Aplica a largura base e a transição de hover para todos os links
-        isActive 
-          ? "bg-primary/10 text-primary font-semibold" // Estilo para link ativo
-          : "text-muted-foreground hover:text-foreground group-hover:bg-transparent group-hover:text-foreground" // Estilo para link inativo
+        "relative flex items-center rounded-xl border border-transparent transition-all duration-300 ease-in-out",
+        isSidebarExpanded ? "w-full" : "w-10 group-hover:w-full",
+        isActive
+          ? "bg-primary/10 text-primary border-primary/30 font-semibold shadow-glow"
+          : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
       )
     }
   >
@@ -52,7 +52,7 @@ const SidebarLink = ({ to, icon, label, end, isSidebarExpanded }: SidebarLinkPro
     </div>
     <span
       className={cn(
-        "overflow-hidden whitespace-nowrap transition-all duration-500 ease-in-out",
+        "overflow-hidden whitespace-nowrap text-sm transition-all duration-300 ease-in-out",
         isSidebarExpanded
           ? "opacity-100 max-w-full ml-2"
           : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full group-hover:ml-2"
@@ -62,6 +62,7 @@ const SidebarLink = ({ to, icon, label, end, isSidebarExpanded }: SidebarLinkPro
     </span>
   </NavLink>
 );
+
 
 export const Sidebar = () => {
   const navigate = useNavigate();
@@ -138,18 +139,20 @@ export const Sidebar = () => {
   return (
     <div
       className={cn(
-        "fixed left-0 top-0 z-50 flex flex-col h-screen bg-card shadow-md transition-all duration-500 ease-in-out",
+        "fixed left-0 top-0 z-50 flex flex-col h-screen bg-sidebar border-r border-sidebar-border shadow-elegant transition-all duration-500 ease-in-out",
         isSidebarExpanded ? "w-64" : "w-20 group hover:w-64"
       )}
     >
       <div className="flex items-center justify-center h-20 mb-6 py-4 px-4 relative">
         {/* Ícone para barra lateral minimizada */}
-        <Printer
+        <div
           className={cn(
-            "h-8 w-8 text-primary absolute transition-all duration-500 ease-in-out",
+            "absolute flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary shadow-glow transition-all duration-500 ease-in-out",
             isSidebarExpanded ? "opacity-0" : "opacity-100 group-hover:opacity-0"
           )}
-        />
+        >
+          <Printer className="h-5 w-5 text-primary-foreground" />
+        </div>
         {/* Logo para barra lateral expandida */}
         <img
           src={mainLogoSrc}
@@ -160,14 +163,15 @@ export const Sidebar = () => {
           )}
         />
       </div>
+
       <nav className="flex-1 grid items-start gap-1 px-4">
         {/* Link customizado para Assistente Rogério com gradiente permanente */}
         <NavLink
           to="/ai-chat"
           className={({ isActive }) =>
             cn(
-              "flex items-center rounded-lg transition-all duration-500 ease-in-out",
-              "bg-gradient-primary text-white",
+              "flex items-center rounded-xl transition-all duration-500 ease-in-out",
+              "bg-gradient-primary text-primary-foreground shadow-glow",
               isActive ? "font-semibold" : "",
               isSidebarExpanded ? "w-full" : "w-10 group-hover:w-full"
             )
@@ -254,7 +258,7 @@ export const Sidebar = () => {
           </>
         )}
       </nav>
-      <div className="mt-auto py-4 bg-gradient-primary text-white flex flex-col gap-2">
+      <div className="mt-auto py-4 border-t border-sidebar-border bg-card/60 text-foreground flex flex-col gap-2">
         <div className="flex items-center justify-center group-hover:justify-end group-hover:gap-2 px-4">
           <AppModeToggle />
           <ThemeToggle />
@@ -267,7 +271,7 @@ export const Sidebar = () => {
                   size="icon"
                   title="Painel Admin"
                   className={cn(
-                    "text-white hover:bg-white/20 transition-all duration-500 ease-in-out",
+                    "text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-500 ease-in-out",
                     isSidebarExpanded
                       ? "opacity-100 max-w-full"
                       : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full"
@@ -278,7 +282,7 @@ export const Sidebar = () => {
               )}
               <Button onClick={handleLogout} variant="ghost" size="icon" title="Sair"
                       className={cn(
-                        "text-white hover:bg-white/20 transition-all duration-500 ease-in-out",
+                        "text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-500 ease-in-out",
                         isSidebarExpanded
                           ? "opacity-100 max-w-full"
                           : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full"
@@ -289,7 +293,7 @@ export const Sidebar = () => {
           ) : (
             <Button onClick={() => navigate("/login")} variant="ghost" size="icon" title="Login Admin"
                     className={cn(
-                      "text-white hover:bg-white/20 transition-all duration-500 ease-in-out",
+                      "text-muted-foreground hover:text-foreground hover:bg-secondary transition-all duration-500 ease-in-out",
                       isSidebarExpanded
                         ? "opacity-100 max-w-full"
                         : "opacity-0 max-w-0 group-hover:opacity-100 group-hover:max-w-full"

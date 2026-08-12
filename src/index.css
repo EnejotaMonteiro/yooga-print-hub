@@ -8,98 +8,101 @@ All colors MUST be HSL.
 
 @layer base {
   :root {
-    --background: 240 10% 98%;
-    --foreground: 240 10% 4%;
+    /* Midnight Indigo — tema escuro é o padrão */
+    --background: 240 43% 6%;
+    --foreground: 220 20% 96%;
+
+    --card: 240 43% 14%;
+    --card-foreground: 220 20% 96%;
+
+    --popover: 240 43% 12%;
+    --popover-foreground: 220 20% 96%;
+
+    --primary: 244 75% 59%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 240 50% 20%;
+    --secondary-foreground: 220 20% 96%;
+
+    --muted: 240 40% 18%;
+    --muted-foreground: 225 14% 65%;
+
+    --accent: 244 75% 59%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 72% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 240 50% 24%;
+    --input: 240 50% 24%;
+    --ring: 244 75% 59%;
+
+    --radius: 1rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(244 75% 59%), hsl(258 80% 66%));
+    --gradient-subtle: radial-gradient(1200px 600px at 80% -10%, hsl(244 75% 59% / 0.12), transparent 60%),
+      radial-gradient(900px 500px at 0% 100%, hsl(240 50% 24% / 0.25), transparent 60%),
+      hsl(240 43% 6%);
+    --shadow-elegant: 0 20px 45px -20px hsl(240 60% 2% / 0.9);
+    --shadow-glow: 0 0 30px hsl(244 75% 59% / 0.25);
+    --transition-smooth: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    --sidebar-background: 240 43% 14%;
+    --sidebar-foreground: 225 14% 72%;
+    --sidebar-primary: 244 75% 59%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 240 50% 22%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 240 50% 24%;
+    --sidebar-ring: 244 75% 59%;
+  }
+
+  .light {
+    --background: 240 30% 97%;
+    --foreground: 240 43% 10%;
 
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
+    --card-foreground: 240 43% 10%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 4%;
+    --popover-foreground: 240 43% 10%;
 
-    --primary: 200 100% 45%; /* Novo azul primário */
-    --primary-foreground: 0 0% 98%;
+    --primary: 244 75% 56%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 40% 96%;
-    --secondary-foreground: 200 100% 45%; /* Novo azul primário */
+    --secondary: 240 30% 93%;
+    --secondary-foreground: 240 43% 14%;
 
-    --muted: 240 40% 96%;
-    --muted-foreground: 240 16% 46%;
+    --muted: 240 25% 94%;
+    --muted-foreground: 240 12% 42%;
 
-    --accent: 180 100% 40%; /* Novo ciano de destaque */
-    --accent-foreground: 0 0% 98%;
+    --accent: 244 75% 56%;
+    --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 20% 90%;
-    --input: 240 20% 90%;
-    --ring: 200 100% 45%; /* Novo azul primário */
+    --border: 240 20% 88%;
+    --input: 240 20% 88%;
+    --ring: 244 75% 56%;
 
-    --radius: 0.75rem;
+    --gradient-primary: linear-gradient(135deg, hsl(244 75% 56%), hsl(258 80% 62%));
+    --gradient-subtle: radial-gradient(1000px 500px at 85% -10%, hsl(244 75% 56% / 0.10), transparent 60%),
+      hsl(240 30% 97%);
+    --shadow-elegant: 0 18px 40px -22px hsl(244 60% 30% / 0.35);
+    --shadow-glow: 0 0 30px hsl(244 75% 56% / 0.18);
 
-    /* Custom design tokens */
-    --gradient-primary: linear-gradient(135deg, hsl(200 100% 45%), hsl(180 100% 40%)); /* Novo gradiente azul/ciano */
-    --gradient-subtle: linear-gradient(180deg, hsl(200 60% 98%), hsl(200 70% 96%)); /* Gradiente sutil de azul claro */
-    --shadow-elegant: 0 10px 30px -10px hsl(200 100% 45% / 0.2); /* Sombra com novo azul primário */
-    --shadow-glow: 0 0 40px hsl(200 100% 45% / 0.15); /* Brilho com novo azul primário */
-    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 240 10% 4%;
-    --foreground: 240 10% 98%;
-
-    --card: 240 10% 8%;
-    --card-foreground: 240 10% 98%;
-
-    --popover: 240 10% 8%;
-    --popover-foreground: 240 10% 98%;
-
-    --primary: 200 100% 55%; /* Novo azul primário (dark) */
-    --primary-foreground: 0 0% 4%;
-
-    --secondary: 240 20% 16%;
-    --secondary-foreground: 240 10% 98%; /* Mantido para contraste */
-
-    --muted: 240 20% 16%;
-    --muted-foreground: 240 20% 65%;
-
-    --accent: 180 100% 50%; /* Novo ciano de destaque (dark) */
-    --accent-foreground: 0 0% 4%;
-
-    --destructive: 0 84% 70%;
-    --destructive-foreground: 0 0% 4%;
-
-    --border: 240 20% 16%;
-    --input: 240 20% 16%;
-    --ring: 200 100% 55%; /* Novo azul primário (dark) */
-
-    /* Dark theme gradients and effects */
-    --gradient-primary: linear-gradient(135deg, hsl(200 100% 55%), hsl(180 100% 50%)); /* Novo gradiente azul/ciano (dark) */
-    --gradient-subtle: linear-gradient(180deg, hsl(200 10% 8%), hsl(200 15% 12%)); /* Gradiente sutil de azul escuro */
-    --shadow-elegant: 0 10px 30px -10px hsl(200 100% 55% / 0.3); /* Sombra com novo azul primário (dark) */
-    --shadow-glow: 0 0 40px hsl(200 100% 55% / 0.2); /* Brilho com novo azul primário (dark) */
-
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 240 12% 40%;
+    --sidebar-primary: 244 75% 56%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 240 30% 94%;
+    --sidebar-accent-foreground: 240 43% 14%;
+    --sidebar-border: 240 20% 88%;
+    --sidebar-ring: 244 75% 56%;
   }
 }
+
 
 @layer base {
   * {
@@ -107,10 +110,16 @@ All colors MUST be HSL.
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground font-sans antialiased;
     background: var(--gradient-subtle);
+    background-attachment: fixed;
     min-height: 100vh;
   }
+
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+
 
   /* Custom utility classes */
   .bg-gradient-primary {
@@ -129,8 +138,26 @@ All colors MUST be HSL.
     transition: var(--transition-smooth);
   }
 
-  /* Removidas as regras CSS anteriores para pointer-events do iframe */
+  .surface-panel {
+    @apply bg-card border border-border rounded-2xl;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.6);
+  }
 }
+
 
 @layer components {
   /* Estilo para o placeholder do react-beautiful-dnd */

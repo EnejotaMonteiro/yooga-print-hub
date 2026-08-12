@@ -8,14 +8,14 @@ interface SearchBarProps {
 
 export const SearchBar = ({ searchTerm, onSearchChange }: SearchBarProps) => {
   return (
-    <div className="relative max-w-md mx-auto">
+    <div className="relative w-full">
       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
       <Input
         type="text"
         placeholder="Buscar impressoras..."
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="pl-10 bg-card/80 backdrop-blur-sm border-border/20 shadow-elegant transition-smooth focus:shadow-glow"
+        className="pl-10 h-9 rounded-xl bg-card border-border transition-smooth focus-visible:ring-primary/40"
       />
     </div>
   );
