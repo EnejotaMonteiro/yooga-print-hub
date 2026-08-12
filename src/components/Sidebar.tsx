@@ -170,8 +170,8 @@ export const Sidebar = () => {
           to="/ai-chat"
           className={({ isActive }) =>
             cn(
-              "flex items-center rounded-lg transition-all duration-500 ease-in-out",
-              "bg-gradient-primary text-white",
+              "flex items-center rounded-xl transition-all duration-500 ease-in-out",
+              "bg-gradient-primary text-primary-foreground shadow-glow",
               isActive ? "font-semibold" : "",
               isSidebarExpanded ? "w-full" : "w-10 group-hover:w-full"
             )
