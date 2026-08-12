@@ -55,8 +55,10 @@ const PrinterCardComponent = ({
   return (
     <Card
       className={cn(
-        `group overflow-hidden bg-card/80 backdrop-blur-sm border-border/20 shadow-elegant relative transition-smooth will-change-transform`,
-        isDragging ? "border-primary shadow-glow z-[100] rotate-3 scale-105" : "hover:scale-[1.02]",
+        `group overflow-hidden bg-card border-border rounded-2xl shadow-elegant relative transition-smooth will-change-transform`,
+        isDragging
+          ? "border-primary shadow-glow z-[100] rotate-2 scale-105"
+          : "hover:border-primary/50 hover:-translate-y-1 hover:shadow-glow",
         isDragModeActive && "cursor-grab"
       )}
       ref={innerRef}
@@ -64,12 +66,12 @@ const PrinterCardComponent = ({
       {...(isDragModeActive ? dragHandleProps : {})}
     >
       {isAdmin && (
-        <div className="absolute top-2 right-2 flex gap-1 z-10">
+        <div className="absolute top-2 right-2 flex gap-1 z-20">
           {isDragModeActive && (
             <div
               className={cn(
-                "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium",
-                "h-8 w-8 bg-background/80 hover:bg-background cursor-grab"
+                "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium",
+                "h-8 w-8 bg-background/70 backdrop-blur-sm border border-border cursor-grab"
               )}
               title="Arrastar para reordenar"
             >
@@ -80,7 +82,7 @@ const PrinterCardComponent = ({
             variant="ghost"
             size="icon"
             onClick={handleEdit}
-            className="bg-background/80 hover:bg-background"
+            className="h-8 w-8 bg-background/70 backdrop-blur-sm border border-border hover:bg-background"
             title="Editar impressora"
           >
             <Edit className="w-4 h-4" />
@@ -88,12 +90,12 @@ const PrinterCardComponent = ({
         </div>
       )}
       <CardContent className="p-0">
-        <div className="aspect-video overflow-hidden printer-media-wrapper bg-muted">
+        <div className="relative aspect-video overflow-hidden printer-media-wrapper bg-secondary/40">
           {videoUrl && videoActive ? (
             <iframe
               src={`${convertToEmbedUrl(videoUrl)}?autoplay=1&rel=0`}
               title={`${name} - Configuração e Funcionamento`}
-              className="w-full h-full rounded-t-lg"
+              className="w-full h-full"
               frameBorder="0"
               loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -103,7 +105,7 @@ const PrinterCardComponent = ({
             <button
               type="button"
               onClick={videoUrl ? handlePlay : undefined}
-              className="relative w-full h-full block group/thumb"
+              className="relative w-full h-full block"
               aria-label={videoUrl ? `Reproduzir vídeo de ${name}` : name}
             >
               <img
@@ -113,40 +115,48 @@ const PrinterCardComponent = ({
                 decoding="async"
                 width={480}
                 height={270}
-                className="w-full h-full object-cover rounded-t-lg"
+                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
               />
+              <span className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
               {videoUrl && (
-                <span className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover/thumb:bg-black/30 transition-colors">
-                  <span className="rounded-full bg-primary/90 p-4 shadow-elegant">
-                    <Play className="w-6 h-6 text-primary-foreground fill-current" />
+                <span className="absolute inset-0 flex items-center justify-center">
+                  <span className="rounded-full bg-primary/90 p-4 shadow-glow scale-90 group-hover:scale-100 transition-transform duration-300">
+                    <Play className="w-5 h-5 text-primary-foreground fill-current" />
                   </span>
+                </span>
+              )}
+              {videoUrl && (
+                <span className="absolute top-3 left-3 px-2 py-1 rounded-md bg-primary/15 border border-primary/30 text-primary text-[10px] font-display font-bold uppercase tracking-widest">
+                  Tutorial
                 </span>
               )}
             </button>
           ) : (
-            <div className="w-full h-full bg-muted flex items-center justify-center rounded-t-lg">
-              <PrinterIconPlaceholder className="w-12 h-12 text-muted-foreground" />
+            <div className="w-full h-full flex items-center justify-center">
+              <PrinterIconPlaceholder className="w-14 h-14 text-border" />
             </div>
           )}
         </div>
         <div className="p-6">
-          <h3 className="text-lg font-semibold mb-4 text-foreground">{name}</h3>
+          <h3 className="font-display font-bold text-base text-foreground mb-1">{name}</h3>
+          <p className="text-xs text-muted-foreground mb-5">
+            Windows recomendado:{" "}
+            <span className="text-foreground/80">{recommendedWindows}</span>
+            {networkConnection && <span className="text-primary"> · Rede</span>}
+          </p>
           <Button
             onClick={handleDownload}
-            className="w-full bg-gradient-primary hover:opacity-90 transition-smooth shadow-elegant mb-4"
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-bold text-xs uppercase tracking-wider transition-smooth"
             size="lg"
           >
             <Download className="w-4 h-4 mr-2" />
             Download Driver
           </Button>
-
-          <div className="text-sm text-muted-foreground">
-            <strong>Windows recomendado:</strong> {recommendedWindows}
-          </div>
         </div>
       </CardContent>
     </Card>
   );
 };
+
 
 export const PrinterCard = memo(PrinterCardComponent);
