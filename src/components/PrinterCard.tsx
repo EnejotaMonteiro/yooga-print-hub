@@ -104,8 +104,40 @@ const PrinterCardComponent = ({
           >
             <Edit className="w-4 h-4" />
           </Button>
+          {onDelete && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setConfirmOpen(true)}
+              className="h-8 w-8 bg-background/70 backdrop-blur-sm border border-border text-destructive hover:bg-destructive hover:text-destructive-foreground"
+              title="Excluir impressora"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
         </div>
       )}
+
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir impressora</AlertDialogTitle>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir "{name || "esta impressora"}"? Essa ação não pode ser desfeita.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <CardContent className="p-0">
         <div className="relative aspect-video overflow-hidden printer-media-wrapper bg-secondary/40">
           {videoUrl && videoActive ? (
