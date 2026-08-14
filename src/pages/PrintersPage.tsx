@@ -130,10 +130,10 @@ const PrintersPage = () => {
 
   return (
     <div className="px-6 md:px-10 py-8">
-      <header className="sticky top-0 z-30 -mx-6 md:-mx-10 mb-8 px-6 md:px-10 py-5 bg-background/80 backdrop-blur-xl border-b border-border">
+      <header className="mb-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <p className="text-[11px] font-display uppercase tracking-[0.2em] text-muted-foreground mb-1">
+            <p className="text-xs uppercase tracking-wider text-muted-foreground mb-1">
               YooPrint / Drivers
             </p>
             <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
@@ -151,7 +151,7 @@ const PrintersPage = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="outline" size="sm" className="rounded-xl flex items-center gap-2">
+              <Button variant="outline" size="sm" className="rounded-lg flex items-center gap-2">
                 <Download className="w-4 h-4" />
                 <span className="hidden sm:inline">Download Todos</span>
               </Button>
@@ -162,7 +162,7 @@ const PrintersPage = () => {
                 <Button
                   variant="outline"
                   size="icon"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   onClick={() => setOrderSheetOpen(true)}
                   title="Reordenar impressoras (lista)"
                 >
@@ -171,14 +171,14 @@ const PrintersPage = () => {
                 <Button
                   variant={isDragModeActive ? "default" : "outline"}
                   size="icon"
-                  className="rounded-xl"
+                  className="rounded-lg"
                   onClick={() => setIsDragModeActive(prev => !prev)}
                   title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
                 >
                   <GripVertical className="w-4 h-4" />
                 </Button>
                 <Button
-                  className="rounded-xl flex items-center gap-2"
+                  className="rounded-lg flex items-center gap-2"
                   onClick={() => {
                     setSelectedPrinterForEdit(null);
                     setEditDialogOpen(true);
