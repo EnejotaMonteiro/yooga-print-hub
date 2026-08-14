@@ -63,6 +63,11 @@ const PrinterCardComponent = ({
 
   const handleEdit = useCallback(() => onEdit(id), [onEdit, id]);
   const handlePlay = useCallback(() => setVideoActive(true), []);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const handleConfirmDelete = useCallback(() => {
+    onDelete?.(id);
+    setConfirmOpen(false);
+  }, [onDelete, id]);
 
   return (
     <Card
