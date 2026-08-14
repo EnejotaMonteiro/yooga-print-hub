@@ -65,6 +65,17 @@ const PrintersPage = () => {
     }
   }, [printers]);
 
+  const handleDeletePrinter = useCallback(async (printerId: string) => {
+    const { error } = await supabase.from("impressoras").delete().eq("id", printerId);
+    if (error) {
+      console.error("Erro ao excluir impressora:", error);
+      toast.error("Erro ao excluir impressora");
+      return;
+    }
+    toast.success("Impressora excluída");
+    queryClient.invalidateQueries({ queryKey: ["printers"] });
+  }, [queryClient]);
+
   // Função onDragEnd agora pode receber um DropResult (do grid principal) ou uma lista reordenada (do sheet)
   const onDragEnd = async (result: DropResult | null, reorderedList?: Printer[]) => {
     let finalPrinters: Printer[] = [];
@@ -217,6 +228,7 @@ const PrintersPage = () => {
                           recommendedWindows={printer.windows_recomendado}
                           isAdmin={isAdmin}
                           onEdit={handleEditPrinter}
+                          onDelete={isAdmin ? handleDeletePrinter : undefined}
                           innerRef={provided.innerRef}
                           draggableProps={provided.draggableProps}
                           dragHandleProps={isDragModeActive ? provided.dragHandleProps : {}}
