@@ -228,6 +228,7 @@ const PrintersPage = () => {
                           recommendedWindows={printer.windows_recomendado}
                           isAdmin={isAdmin}
                           onEdit={handleEditPrinter}
+                          onDelete={isAdmin ? handleDeletePrinter : undefined}
                           innerRef={provided.innerRef}
                           draggableProps={provided.draggableProps}
                           dragHandleProps={isDragModeActive ? provided.dragHandleProps : {}}
