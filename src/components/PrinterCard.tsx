@@ -1,9 +1,19 @@
 import { memo, useCallback, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, Edit, GripVertical, Play, Printer as PrinterIconPlaceholder } from "lucide-react";
+import { Download, Edit, GripVertical, Play, Printer as PrinterIconPlaceholder, Trash2 } from "lucide-react";
 import { convertToEmbedUrl, extractYouTubeVideoId } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface PrinterCardProps {
   name: string;
