@@ -24,6 +24,7 @@ interface PrinterCardProps {
   id: string;
   isAdmin: boolean;
   onEdit: (printerId: string) => void;
+  onDelete?: (printerId: string) => void;
   imageUrl?: string;
 
   innerRef?: (element: HTMLElement | null) => void;
