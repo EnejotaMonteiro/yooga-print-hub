@@ -99,7 +99,7 @@ export const PrinterFormDialog = ({
     setLoading(true);
     try {
       const formValuesToSave = {
-        nome: values.nome,
+        nome: values.nome || "",
         video_url: values.video_url || "",
         download_url: values.download_url || "",
         imagem_url: values.imagem_url || "",
