@@ -43,6 +43,7 @@ const PrinterCardComponent = ({
   id,
   isAdmin,
   onEdit,
+  onDelete,
   imageUrl,
   innerRef,
   draggableProps,
