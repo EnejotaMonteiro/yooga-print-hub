@@ -27,10 +27,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { convertToEmbedUrl } from "@/lib/utils";
 
 const printerFormSchema = z.object({
-  nome: z.string().min(1, "O nome da impressora é obrigatório."),
-  video_url: z.string().default(""),
-  download_url: z.string().min(1, "A URL de download do driver é obrigatória."),
-  imagem_url: z.string().default(""),
+  nome: z.string().optional().default(""),
+  video_url: z.string().optional().default(""),
+  download_url: z.string().optional().default(""),
+  imagem_url: z.string().optional().default(""),
   windows_recomendado: z.string().optional().default("Windows 10 e 11"),
   conexao_rede: z.boolean().optional().default(true),
   ativo: z.boolean().optional().default(true),
@@ -99,7 +99,7 @@ export const PrinterFormDialog = ({
     setLoading(true);
     try {
       const formValuesToSave = {
-        nome: values.nome,
+        nome: values.nome || "",
         video_url: values.video_url || "",
         download_url: values.download_url || "",
         imagem_url: values.imagem_url || "",
