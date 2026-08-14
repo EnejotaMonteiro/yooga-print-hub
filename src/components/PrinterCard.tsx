@@ -52,18 +52,19 @@ const PrinterCardComponent = ({
   isDragging,
 }: PrinterCardProps) => {
   const [videoActive, setVideoActive] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const youtubeId = videoUrl ? extractYouTubeVideoId(videoUrl) : null;
   const thumbnail = youtubeId
     ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg`
     : imageUrl;
 
   const handleDownload = useCallback(() => {
+    if (!downloadUrl) return;
     window.open(downloadUrl, "_blank", "noopener,noreferrer");
   }, [downloadUrl]);
 
   const handleEdit = useCallback(() => onEdit(id), [onEdit, id]);
   const handlePlay = useCallback(() => setVideoActive(true), []);
-  const [confirmOpen, setConfirmOpen] = useState(false);
   const handleConfirmDelete = useCallback(() => {
     onDelete?.(id);
     setConfirmOpen(false);
@@ -72,10 +73,10 @@ const PrinterCardComponent = ({
   return (
     <Card
       className={cn(
-        `group overflow-hidden bg-card border-border rounded-2xl shadow-elegant relative transition-smooth will-change-transform`,
+        "group overflow-hidden bg-card border border-border rounded-xl relative",
         isDragging
-          ? "border-primary shadow-glow z-[100] rotate-2 scale-105"
-          : "hover:border-primary/50 hover:-translate-y-1 hover:shadow-glow",
+          ? "border-primary shadow-lg z-50 rotate-1 scale-105"
+          : "hover:border-primary/50 hover:-translate-y-0.5 transition-all",
         isDragModeActive && "cursor-grab"
       )}
       ref={innerRef}
@@ -83,33 +84,30 @@ const PrinterCardComponent = ({
       {...(isDragModeActive ? dragHandleProps : {})}
     >
       {isAdmin && (
-        <div className="absolute top-2 right-2 flex gap-1 z-20">
+        <div className="absolute top-2 right-2 flex items-center gap-1 z-20">
           {isDragModeActive && (
             <div
-              className={cn(
-                "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium",
-                "h-8 w-8 bg-background/70 backdrop-blur-sm border border-border cursor-grab"
-              )}
+              className="inline-flex items-center justify-center h-8 w-8 rounded-md bg-background/80 border border-border cursor-grab"
               title="Arrastar para reordenar"
             >
               <GripVertical className="w-4 h-4" />
             </div>
           )}
           <Button
-            variant="ghost"
+            variant="outline"
             size="icon"
             onClick={handleEdit}
-            className="h-8 w-8 bg-background/70 backdrop-blur-sm border border-border hover:bg-background"
+            className="h-8 w-8 rounded-md bg-background/90 border-border hover:bg-muted"
             title="Editar impressora"
           >
             <Edit className="w-4 h-4" />
           </Button>
           {onDelete && (
             <Button
-              variant="ghost"
+              variant="outline"
               size="icon"
               onClick={() => setConfirmOpen(true)}
-              className="h-8 w-8 bg-background/70 backdrop-blur-sm border border-border text-destructive hover:bg-destructive hover:text-destructive-foreground"
+              className="h-8 w-8 rounded-md bg-background/90 border-border text-destructive hover:bg-destructive hover:text-destructive-foreground"
               title="Excluir impressora"
             >
               <Trash2 className="w-4 h-4" />
@@ -139,13 +137,12 @@ const PrinterCardComponent = ({
       </AlertDialog>
 
       <CardContent className="p-0">
-        <div className="relative aspect-video overflow-hidden printer-media-wrapper bg-secondary/40">
+        <div className="relative aspect-video overflow-hidden bg-muted/50">
           {videoUrl && videoActive ? (
             <iframe
               src={`${convertToEmbedUrl(videoUrl)}?autoplay=1&rel=0`}
               title={`${name} - Configuração e Funcionamento`}
               className="w-full h-full"
-              frameBorder="0"
               loading="lazy"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
@@ -164,38 +161,38 @@ const PrinterCardComponent = ({
                 decoding="async"
                 width={480}
                 height={270}
-                className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+                className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-300"
               />
-              <span className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
               {videoUrl && (
                 <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="rounded-full bg-primary/90 p-4 shadow-glow scale-90 group-hover:scale-100 transition-transform duration-300">
+                  <span className="rounded-full bg-primary/90 p-3 shadow-md scale-90 group-hover:scale-100 transition-transform duration-200">
                     <Play className="w-5 h-5 text-primary-foreground fill-current" />
                   </span>
                 </span>
               )}
               {videoUrl && (
-                <span className="absolute top-3 left-3 px-2 py-1 rounded-md bg-primary/15 border border-primary/30 text-primary text-[10px] font-display font-bold uppercase tracking-widest">
+                <span className="absolute top-3 left-3 px-2 py-1 rounded-md bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-wider">
                   Tutorial
                 </span>
               )}
             </button>
           ) : (
             <div className="w-full h-full flex items-center justify-center">
-              <PrinterIconPlaceholder className="w-14 h-14 text-border" />
+              <PrinterIconPlaceholder className="w-12 h-12 text-muted-foreground/50" />
             </div>
           )}
         </div>
-        <div className="p-6">
-          <h3 className="font-display font-bold text-base text-foreground mb-1">{name}</h3>
-          <p className="text-xs text-muted-foreground mb-5">
-            Windows recomendado:{" "}
+        <div className="p-5">
+          <h3 className="font-bold text-base text-foreground mb-1">{name}</h3>
+          <p className="text-xs text-muted-foreground mb-4">
+            Windows recomendado: {" "}
             <span className="text-foreground/80">{recommendedWindows}</span>
             {networkConnection && <span className="text-primary"> · Rede</span>}
           </p>
           <Button
             onClick={handleDownload}
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-bold text-xs uppercase tracking-wider transition-smooth"
+            disabled={!downloadUrl}
+            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg font-semibold text-xs uppercase tracking-wide transition-colors"
             size="lg"
           >
             <Download className="w-4 h-4 mr-2" />
