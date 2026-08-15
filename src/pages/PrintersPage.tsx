@@ -37,23 +37,6 @@ const PrintersPage = () => {
     },
   });
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY < 50) {
-        setShowDownloadAll(true);
-      } else {
-        setShowDownloadAll(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
-
 
   const handleEditPrinter = useCallback((printerId: string) => {
     const printerToEdit = printers?.find(p => p.id === printerId);
