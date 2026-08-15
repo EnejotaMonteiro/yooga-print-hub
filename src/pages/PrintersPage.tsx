@@ -54,6 +54,7 @@ const PrintersPage = () => {
     };
   }, []);
 
+
   const handleEditPrinter = useCallback((printerId: string) => {
     const printerToEdit = printers?.find(p => p.id === printerId);
     if (printerToEdit) {
