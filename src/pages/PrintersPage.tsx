@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useDeferredValue } from "react";
+import { useState, useMemo, useCallback, useDeferredValue } from "react";
 import { PrinterCard } from "@/components/PrinterCard";
 import { SearchBar } from "@/components/SearchBar";
 import { SocketStatus } from "@/components/SocketStatus";
@@ -10,7 +10,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PrinterFormDialog } from "@/components/admin/PrinterFormDialog";
 import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
 import { PrinterOrderSheet } from "@/components/admin/PrinterOrderSheet";
-import { useAdmin } from "@/hooks/use-admin";
 
 import { Tables } from "@/integrations/supabase/types";
 export type Printer = Tables<'impressoras'>;
@@ -20,11 +19,9 @@ const PrintersPage = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedPrinterForEdit, setSelectedPrinterForEdit] = useState<Printer | null>(null);
   const [isDragModeActive, setIsDragModeActive] = useState(false);
-  const [showDownloadAllButton, setShowDownloadAll] = useState(true);
   const [orderSheetOpen, setOrderSheetOpen] = useState(false);
 
   const queryClient = useQueryClient();
-  const { isAdmin } = useAdmin();
 
   const { data: printers, isLoading: loadingPrinters } = useQuery<Printer[]>({
     queryKey: ["printers"],
@@ -40,22 +37,6 @@ const PrintersPage = () => {
     },
   });
 
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY < 50) {
-        setShowDownloadAll(true);
-      } else {
-        setShowDownloadAll(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
 
   const handleEditPrinter = useCallback((printerId: string) => {
     const printerToEdit = printers?.find(p => p.id === printerId);
@@ -157,38 +138,34 @@ const PrintersPage = () => {
               </Button>
             </a>
             <SocketStatus />
-            {isAdmin && (
-              <>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="rounded-lg"
-                  onClick={() => setOrderSheetOpen(true)}
-                  title="Reordenar impressoras (lista)"
-                >
-                  <ListOrdered className="w-4 h-4" />
-                </Button>
-                <Button
-                  variant={isDragModeActive ? "default" : "outline"}
-                  size="icon"
-                  className="rounded-lg"
-                  onClick={() => setIsDragModeActive(prev => !prev)}
-                  title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
-                >
-                  <GripVertical className="w-4 h-4" />
-                </Button>
-                <Button
-                  className="rounded-lg flex items-center gap-2"
-                  onClick={() => {
-                    setSelectedPrinterForEdit(null);
-                    setEditDialogOpen(true);
-                  }}
-                >
-                  <Plus className="w-4 h-4" />
-                  <span className="hidden sm:inline">Adicionar</span>
-                </Button>
-              </>
-            )}
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-lg"
+              onClick={() => setOrderSheetOpen(true)}
+              title="Reordenar impressoras (lista)"
+            >
+              <ListOrdered className="w-4 h-4" />
+            </Button>
+            <Button
+              variant={isDragModeActive ? "default" : "outline"}
+              size="icon"
+              className="rounded-lg"
+              onClick={() => setIsDragModeActive(prev => !prev)}
+              title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
+            >
+              <GripVertical className="w-4 h-4" />
+            </Button>
+            <Button
+              className="rounded-lg flex items-center gap-2"
+              onClick={() => {
+                setSelectedPrinterForEdit(null);
+                setEditDialogOpen(true);
+              }}
+            >
+              <Plus className="w-4 h-4" />
+              <span className="hidden sm:inline">Adicionar</span>
+            </Button>
           </div>
         </div>
       </header>
@@ -226,9 +203,9 @@ const PrintersPage = () => {
                           downloadUrl={printer.download_url}
                           networkConnection={printer.conexao_rede}
                           recommendedWindows={printer.windows_recomendado}
-                          isAdmin={isAdmin}
+                          isAdmin={true}
                           onEdit={handleEditPrinter}
-                          onDelete={isAdmin ? handleDeletePrinter : undefined}
+                          onDelete={handleDeletePrinter}
                           innerRef={provided.innerRef}
                           draggableProps={provided.draggableProps}
                           dragHandleProps={isDragModeActive ? provided.dragHandleProps : {}}
