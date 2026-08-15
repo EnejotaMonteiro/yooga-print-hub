@@ -10,7 +10,6 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { PrinterFormDialog } from "@/components/admin/PrinterFormDialog";
 import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
 import { PrinterOrderSheet } from "@/components/admin/PrinterOrderSheet";
-import { useAdmin } from "@/hooks/use-admin";
 
 import { Tables } from "@/integrations/supabase/types";
 export type Printer = Tables<'impressoras'>;
@@ -20,11 +19,9 @@ const PrintersPage = () => {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedPrinterForEdit, setSelectedPrinterForEdit] = useState<Printer | null>(null);
   const [isDragModeActive, setIsDragModeActive] = useState(false);
-  const [showDownloadAllButton, setShowDownloadAll] = useState(true);
   const [orderSheetOpen, setOrderSheetOpen] = useState(false);
 
   const queryClient = useQueryClient();
-  const { isAdmin } = useAdmin();
 
   const { data: printers, isLoading: loadingPrinters } = useQuery<Printer[]>({
     queryKey: ["printers"],
