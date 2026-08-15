@@ -203,9 +203,9 @@ const PrintersPage = () => {
                           downloadUrl={printer.download_url}
                           networkConnection={printer.conexao_rede}
                           recommendedWindows={printer.windows_recomendado}
-                          isAdmin={isAdmin}
+                          isAdmin={true}
                           onEdit={handleEditPrinter}
-                          onDelete={isAdmin ? handleDeletePrinter : undefined}
+                          onDelete={handleDeletePrinter}
                           innerRef={provided.innerRef}
                           draggableProps={provided.draggableProps}
                           dragHandleProps={isDragModeActive ? provided.dragHandleProps : {}}
