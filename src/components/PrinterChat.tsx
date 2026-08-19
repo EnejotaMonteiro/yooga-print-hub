@@ -71,12 +71,9 @@ export const PrinterChat = ({ printerId, user, compact = false }: PrinterChatPro
         if (data) {
           const messagesWithProfiles: Message[] = [];
           for (const msg of data) {
-            const { data: profile } = await supabase
-              .from('perfis')
-              .select('nome')
-              .eq('id', msg.usuario_id)
-              .maybeSingle();
-            
+            const { data: profileName } = await (supabase as any)
+              .rpc('get_display_name', { _user_id: msg.usuario_id });
+
             messagesWithProfiles.push({
               id: msg.id,
               impressora_id: msg.impressora_id,
@@ -84,7 +81,7 @@ export const PrinterChat = ({ printerId, user, compact = false }: PrinterChatPro
               conteudo: msg.conteudo,
               criado_em: msg.criado_em,
               cor_usuario: msg.cor_usuario,
-              nome_usuario: profile?.nome || 'Usuário'
+              nome_usuario: (profileName as string) || 'Usuário'
             });
           }
           setMessages(messagesWithProfiles);
