@@ -138,34 +138,38 @@ const PrintersPage = () => {
               </Button>
             </a>
             <SocketStatus />
-            <Button
-              variant="outline"
-              size="icon"
-              className="rounded-lg"
-              onClick={() => setOrderSheetOpen(true)}
-              title="Reordenar impressoras (lista)"
-            >
-              <ListOrdered className="w-4 h-4" />
-            </Button>
-            <Button
-              variant={isDragModeActive ? "default" : "outline"}
-              size="icon"
-              className="rounded-lg"
-              onClick={() => setIsDragModeActive(prev => !prev)}
-              title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
-            >
-              <GripVertical className="w-4 h-4" />
-            </Button>
-            <Button
-              className="rounded-lg flex items-center gap-2"
-              onClick={() => {
-                setSelectedPrinterForEdit(null);
-                setEditDialogOpen(true);
-              }}
-            >
-              <Plus className="w-4 h-4" />
-              <span className="hidden sm:inline">Adicionar</span>
-            </Button>
+            {isAdmin && (
+              <>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="rounded-lg"
+                  onClick={() => setOrderSheetOpen(true)}
+                  title="Reordenar impressoras (lista)"
+                >
+                  <ListOrdered className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant={isDragModeActive ? "default" : "outline"}
+                  size="icon"
+                  className="rounded-lg"
+                  onClick={() => setIsDragModeActive(prev => !prev)}
+                  title={isDragModeActive ? "Desativar modo de arrastar" : "Ativar modo de arrastar para reordenar"}
+                >
+                  <GripVertical className="w-4 h-4" />
+                </Button>
+                <Button
+                  className="rounded-lg flex items-center gap-2"
+                  onClick={() => {
+                    setSelectedPrinterForEdit(null);
+                    setEditDialogOpen(true);
+                  }}
+                >
+                  <Plus className="w-4 h-4" />
+                  <span className="hidden sm:inline">Adicionar</span>
+                </Button>
+              </>
+            )}
           </div>
         </div>
       </header>
