@@ -71,12 +71,9 @@ export const PrinterChat = ({ printerId, user, compact = false }: PrinterChatPro
         if (data) {
           const messagesWithProfiles: Message[] = [];
           for (const msg of data) {
-            const { data: profile } = await supabase
-              .from('perfis')
-              .select('nome')
-              .eq('id', msg.usuario_id)
-              .maybeSingle();
-            
+            const { data: profileName } = await (supabase as any)
+              .rpc('get_display_name', { _user_id: msg.usuario_id });
+
             messagesWithProfiles.push({
               id: msg.id,
               impressora_id: msg.impressora_id,
@@ -84,7 +81,7 @@ export const PrinterChat = ({ printerId, user, compact = false }: PrinterChatPro
               conteudo: msg.conteudo,
               criado_em: msg.criado_em,
               cor_usuario: msg.cor_usuario,
-              nome_usuario: profile?.nome || 'Usuário'
+              nome_usuario: (profileName as string) || 'Usuário'
             });
           }
           setMessages(messagesWithProfiles);
@@ -111,12 +108,9 @@ export const PrinterChat = ({ printerId, user, compact = false }: PrinterChatPro
         async (payload: any) => {
           console.log('Nova mensagem recebida via realtime:', payload.new);
           
-          // Buscar o perfil do usuário para a nova mensagem
-          const { data: perfilData } = await supabase
-            .from('perfis')
-            .select('nome')
-            .eq('id', payload.new.usuario_id)
-            .maybeSingle();
+          // Buscar o nome de exibição do usuário para a nova mensagem
+          const { data: perfilNome } = await (supabase as any)
+            .rpc('get_display_name', { _user_id: payload.new.usuario_id });
 
           const newMessage: Message = {
             id: payload.new.id,
@@ -125,7 +119,7 @@ export const PrinterChat = ({ printerId, user, compact = false }: PrinterChatPro
             conteudo: payload.new.conteudo,
             criado_em: payload.new.criado_em,
             cor_usuario: payload.new.cor_usuario,
-            nome_usuario: perfilData?.nome || 'Usuário'
+            nome_usuario: (perfilNome as string) || 'Usuário'
           };
 
           setMessages(prev => {
