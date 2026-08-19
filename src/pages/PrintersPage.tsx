@@ -12,6 +12,7 @@ import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautif
 import { PrinterOrderSheet } from "@/components/admin/PrinterOrderSheet";
 
 import { Tables } from "@/integrations/supabase/types";
+import { useAdmin } from "@/hooks/use-admin";
 export type Printer = Tables<'impressoras'>;
 
 const PrintersPage = () => {
@@ -20,6 +21,7 @@ const PrintersPage = () => {
   const [selectedPrinterForEdit, setSelectedPrinterForEdit] = useState<Printer | null>(null);
   const [isDragModeActive, setIsDragModeActive] = useState(false);
   const [orderSheetOpen, setOrderSheetOpen] = useState(false);
+  const { isAdmin } = useAdmin();
 
   const queryClient = useQueryClient();
 
