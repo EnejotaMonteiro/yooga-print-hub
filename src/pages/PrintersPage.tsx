@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useDeferredValue } from "react";
+import { useState, useMemo, useCallback, useDeferredValue, lazy, Suspense } from "react";
 import { PrinterCard } from "@/components/PrinterCard";
 import { SearchBar } from "@/components/SearchBar";
 import { SocketStatus } from "@/components/SocketStatus";
@@ -7,13 +7,19 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Download, GripVertical, ListOrdered, Plus, Printer as PrinterIcon } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { PrinterFormDialog } from "@/components/admin/PrinterFormDialog";
-import { DragDropContext, Droppable, Draggable, DropResult } from "react-beautiful-dnd";
-import { PrinterOrderSheet } from "@/components/admin/PrinterOrderSheet";
+import type { DropResult } from "react-beautiful-dnd";
 
 import { Tables } from "@/integrations/supabase/types";
 import { useAdmin } from "@/hooks/use-admin";
 export type Printer = Tables<'impressoras'>;
+
+const PrinterDragGrid = lazy(() => import("@/components/admin/PrinterDragGrid"));
+const PrinterFormDialog = lazy(() =>
+  import("@/components/admin/PrinterFormDialog").then((m) => ({ default: m.PrinterFormDialog }))
+);
+const PrinterOrderSheet = lazy(() =>
+  import("@/components/admin/PrinterOrderSheet").then((m) => ({ default: m.PrinterOrderSheet }))
+);
 
 const PrintersPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
@@ -30,15 +36,16 @@ const PrintersPage = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('impressoras')
-        .select('*')
+        .select('id, nome, video_url, download_url, conexao_rede, windows_recomendado, imagem_url, ordem, ativo')
         .eq('ativo', true)
         .order('ordem', { ascending: true });
 
       if (error) throw error;
-      return data || [];
+      return (data || []) as Printer[];
     },
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
   });
-
 
   const handleEditPrinter = useCallback((printerId: string) => {
     const printerToEdit = printers?.find(p => p.id === printerId);
@@ -59,51 +66,31 @@ const PrintersPage = () => {
     queryClient.invalidateQueries({ queryKey: ["printers"] });
   }, [queryClient]);
 
-  // Função onDragEnd agora pode receber um DropResult (do grid principal) ou uma lista reordenada (do sheet)
-  const onDragEnd = async (result: DropResult | null, reorderedList?: Printer[]) => {
-    let finalPrinters: Printer[] = [];
-
-    if (reorderedList) {
-      // Se veio do PrinterOrderSheet, já é a lista reordenada
-      finalPrinters = reorderedList;
-    } else if (result && printers) {
-      // Se veio do DragDropContext principal
-      if (!result.destination) {
-        return;
-      }
-      const reordered = Array.from(printers);
-      const [removed] = reordered.splice(result.source.index, 1);
-      reordered.splice(result.destination.index, 0, removed);
-      finalPrinters = reordered;
-    } else {
-      return; // Nada para fazer
-    }
-
-    queryClient.setQueryData(["printers"], finalPrinters); // Otimistic update
-
+  const persistOrder = useCallback(async (finalPrinters: Printer[]) => {
+    queryClient.setQueryData(["printers"], finalPrinters);
     try {
-      for (let i = 0; i < finalPrinters.length; i++) {
-        const printer = finalPrinters[i];
-        const { error } = await supabase
-          .from('impressoras')
-          .update({ ordem: i })
-          .eq('id', printer.id);
-
-        if (error) throw error;
-      }
-
-      toast.success("Ordem atualizada", {
-        description: "A ordem das impressoras foi salva com sucesso",
-      });
+      await Promise.all(
+        finalPrinters.map((printer, i) =>
+          supabase.from('impressoras').update({ ordem: i }).eq('id', printer.id)
+        )
+      );
+      toast.success("Ordem atualizada");
       queryClient.invalidateQueries({ queryKey: ["printers"] });
     } catch (error: any) {
       console.error('Erro ao reordenar impressoras:', error);
-      toast.error("Erro ao reordenar", {
-        description: error.message || "Ocorreu um erro ao reordenar as impressoras",
-      });
-      queryClient.invalidateQueries({ queryKey: ["printers"] }); // Reverter em caso de erro
+      toast.error("Erro ao reordenar", { description: error?.message });
+      queryClient.invalidateQueries({ queryKey: ["printers"] });
     }
-  };
+  }, [queryClient]);
+
+  const onDragEnd = useCallback((result: DropResult | null, reorderedList?: Printer[]) => {
+    if (reorderedList) return persistOrder(reorderedList);
+    if (!result?.destination || !printers) return;
+    const reordered = Array.from(printers);
+    const [removed] = reordered.splice(result.source.index, 1);
+    reordered.splice(result.destination.index, 0, removed);
+    return persistOrder(reordered);
+  }, [printers, persistOrder]);
 
   const deferredSearch = useDeferredValue(searchTerm);
   const filteredPrinters = useMemo(() => {
@@ -176,90 +163,88 @@ const PrintersPage = () => {
         </div>
       </header>
 
-
       {/* Printers Grid */}
       <div className="pb-16">
         {loadingPrinters ? (
-          <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">Carregando impressoras...</p>
-          </div>
-        ) : (
-          <DragDropContext onDragEnd={onDragEnd}>
-            <Droppable droppableId="printers-list">
-              {(provided) => (
-                <div
-                  className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto printers-droppable-area"
-                  {...provided.droppableProps}
-                  ref={provided.innerRef}
-                >
-                  {filteredPrinters.map((printer, index) => (
-                    <Draggable 
-                      key={printer.id} 
-                      draggableId={printer.id} 
-                      index={index} 
-                      isDragDisabled={!isDragModeActive}
-                    >
-                      {(provided, snapshot) => (
-                        <PrinterCard
-                          key={printer.id}
-                          id={printer.id}
-                          name={printer.nome}
-                          videoUrl={printer.video_url}
-                          downloadUrl={printer.download_url}
-                          networkConnection={printer.conexao_rede}
-                          recommendedWindows={printer.windows_recomendado}
-                          isAdmin={isAdmin}
-                          onEdit={handleEditPrinter}
-                          onDelete={handleDeletePrinter}
-                          innerRef={provided.innerRef}
-                          draggableProps={provided.draggableProps}
-                          dragHandleProps={isDragModeActive ? provided.dragHandleProps : {}}
-                          isDragModeActive={isDragModeActive}
-                          isDragging={snapshot.isDragging}
-                          imageUrl={printer.imagem_url || undefined}
-                        />
-                      )}
-                    </Draggable>
-                  ))}
-                  {provided.placeholder}
-                  {filteredPrinters.length === 0 && searchTerm && (
-                    <div className="col-span-full text-center py-8">
-                      <p className="text-muted-foreground">Nenhuma impressora encontrada para "{searchTerm}"</p>
-                    </div>
-                  )}
-                  {printers?.length === 0 && !loadingPrinters && (
-                    <div className="col-span-full text-center py-8">
-                      <p className="text-muted-foreground">Nenhuma impressora cadastrada ainda.</p>
-                    </div>
-                  )}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="rounded-xl border border-border bg-card overflow-hidden">
+                <div className="aspect-video bg-muted/50 animate-pulse" />
+                <div className="p-5 space-y-3">
+                  <div className="h-4 w-2/3 bg-muted/50 rounded animate-pulse" />
+                  <div className="h-3 w-1/2 bg-muted/40 rounded animate-pulse" />
+                  <div className="h-10 w-full bg-muted/40 rounded-lg animate-pulse" />
                 </div>
-              )}
-            </Droppable>
-          </DragDropContext>
+              </div>
+            ))}
+          </div>
+        ) : isAdmin && isDragModeActive ? (
+          <Suspense fallback={null}>
+            <PrinterDragGrid
+              printers={filteredPrinters}
+              onDragEnd={onDragEnd}
+              onEdit={handleEditPrinter}
+              onDelete={handleDeletePrinter}
+            />
+          </Suspense>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 max-w-7xl mx-auto">
+            {filteredPrinters.map((printer) => (
+              <PrinterCard
+                key={printer.id}
+                id={printer.id}
+                name={printer.nome}
+                videoUrl={printer.video_url}
+                downloadUrl={printer.download_url}
+                networkConnection={printer.conexao_rede}
+                recommendedWindows={printer.windows_recomendado}
+                isAdmin={isAdmin}
+                onEdit={handleEditPrinter}
+                onDelete={handleDeletePrinter}
+                isDragModeActive={false}
+                imageUrl={printer.imagem_url || undefined}
+              />
+            ))}
+            {filteredPrinters.length === 0 && searchTerm && (
+              <div className="col-span-full text-center py-8">
+                <p className="text-muted-foreground">Nenhuma impressora encontrada para "{searchTerm}"</p>
+              </div>
+            )}
+            {printers?.length === 0 && (
+              <div className="col-span-full text-center py-8">
+                <p className="text-muted-foreground">Nenhuma impressora cadastrada ainda.</p>
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Printer Edit Dialog */}
-      <PrinterFormDialog
-        open={editDialogOpen}
-        onOpenChange={setEditDialogOpen}
-        printer={selectedPrinterForEdit}
-        onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: ["printers"] });
-          setEditDialogOpen(false);
-          setSelectedPrinterForEdit(null);
-        }}
-      />
+      {isAdmin && editDialogOpen && (
+        <Suspense fallback={null}>
+          <PrinterFormDialog
+            open={editDialogOpen}
+            onOpenChange={setEditDialogOpen}
+            printer={selectedPrinterForEdit}
+            onSuccess={() => {
+              queryClient.invalidateQueries({ queryKey: ["printers"] });
+              setEditDialogOpen(false);
+              setSelectedPrinterForEdit(null);
+            }}
+          />
+        </Suspense>
+      )}
 
-      {/* Printer Order Sheet */}
-      <PrinterOrderSheet
-        open={orderSheetOpen}
-        onOpenChange={setOrderSheetOpen}
-        printers={printers || []}
-        onOrderChange={onDragEnd} // Passa a função de reordenação
-        isLoading={loadingPrinters}
-      />
+      {isAdmin && orderSheetOpen && (
+        <Suspense fallback={null}>
+          <PrinterOrderSheet
+            open={orderSheetOpen}
+            onOpenChange={setOrderSheetOpen}
+            printers={printers || []}
+            onOrderChange={onDragEnd}
+            isLoading={loadingPrinters}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };
