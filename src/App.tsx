@@ -9,20 +9,43 @@ import { HiddenInfoProvider } from "./contexts/HiddenInfoContext";
 import { AppModeProvider } from "./contexts/AppModeContext";
 import { ScrollArea } from "./components/ui/scroll-area";
 
-const Login = lazy(() => import("./pages/Login"));
-const Admin = lazy(() => import("./pages/Admin"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const HomePage = lazy(() => import("./pages/HomePage"));
-const PrintersPage = lazy(() => import("./pages/PrintersPage"));
-const FAQPage = lazy(() => import("./pages/FAQPage"));
-const SuggestionsPage = lazy(() => import("./pages/SuggestionsPage"));
-const WikiPage = lazy(() => import("./pages/WikiPage"));
-const AIChatPage = lazy(() => import("./pages/AIChatPage"));
-const UtilitiesPage = lazy(() => import("./pages/UtilitiesPage"));
-const ScalesPage = lazy(() => import("./pages/ScalesPage"));
-const FiscalUtilitiesPage = lazy(() => import("./pages/FiscalUtilitiesPage"));
-const FiscalTutorialsPage = lazy(() => import("./pages/FiscalTutorialsPage"));
-const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+// Retries a dynamic import once after a hard reload when the chunk is missing
+// (happens when the browser holds a stale build's asset manifest).
+const lazyWithReload = <T extends { default: React.ComponentType<any> }>(
+  factory: () => Promise<T>,
+  key: string
+) =>
+  lazy(async () => {
+    const storageKey = `chunk-reload:${key}`;
+    try {
+      const mod = await factory();
+      sessionStorage.removeItem(storageKey);
+      return mod;
+    } catch (error) {
+      if (!sessionStorage.getItem(storageKey)) {
+        sessionStorage.setItem(storageKey, "1");
+        window.location.reload();
+        return new Promise<T>(() => {});
+      }
+      throw error;
+    }
+  });
+
+const Login = lazyWithReload(() => import("./pages/Login"), "Login");
+const Admin = lazyWithReload(() => import("./pages/Admin"), "Admin");
+const NotFound = lazyWithReload(() => import("./pages/NotFound"), "NotFound");
+const HomePage = lazyWithReload(() => import("./pages/HomePage"), "HomePage");
+const PrintersPage = lazyWithReload(() => import("./pages/PrintersPage"), "PrintersPage");
+const FAQPage = lazyWithReload(() => import("./pages/FAQPage"), "FAQPage");
+const SuggestionsPage = lazyWithReload(() => import("./pages/SuggestionsPage"), "SuggestionsPage");
+const WikiPage = lazyWithReload(() => import("./pages/WikiPage"), "WikiPage");
+const AIChatPage = lazyWithReload(() => import("./pages/AIChatPage"), "AIChatPage");
+const UtilitiesPage = lazyWithReload(() => import("./pages/UtilitiesPage"), "UtilitiesPage");
+const ScalesPage = lazyWithReload(() => import("./pages/ScalesPage"), "ScalesPage");
+const FiscalUtilitiesPage = lazyWithReload(() => import("./pages/FiscalUtilitiesPage"), "FiscalUtilitiesPage");
+const FiscalTutorialsPage = lazyWithReload(() => import("./pages/FiscalTutorialsPage"), "FiscalTutorialsPage");
+const ResetPassword = lazyWithReload(() => import("./pages/ResetPassword"), "ResetPassword");
+
 
 const queryClient = new QueryClient({
   defaultOptions: {
