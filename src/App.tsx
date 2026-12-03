@@ -7,10 +7,8 @@ import { ThemeProvider } from "next-themes";
 import { Sidebar } from "./components/Sidebar";
 import { HiddenInfoProvider } from "./contexts/HiddenInfoContext";
 import { AppModeProvider } from "./contexts/AppModeContext";
-import { ScrollArea } from "./components/ui/scroll-area";
 
-// Retries a dynamic import once after a hard reload when the chunk is missing
-// (happens when the browser holds a stale build's asset manifest).
+// Recupera o app quando o navegador tenta abrir um arquivo de uma versão antiga.
 const lazyWithReload = <T extends { default: React.ComponentType<any> }>(
   factory: () => Promise<T>,
   key: string
@@ -46,41 +44,45 @@ const FiscalUtilitiesPage = lazyWithReload(() => import("./pages/FiscalUtilities
 const FiscalTutorialsPage = lazyWithReload(() => import("./pages/FiscalTutorialsPage"), "FiscalTutorialsPage");
 const ResetPassword = lazyWithReload(() => import("./pages/ResetPassword"), "ResetPassword");
 
-
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      staleTime: 60_000,
+      staleTime: 5 * 60_000,
+      gcTime: 30 * 60_000,
       refetchOnWindowFocus: false,
     },
   },
 });
 
 const PageFallback = () => (
-  <div className="flex items-center justify-center h-full py-16">
-    <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary" />
+  <div className="flex min-h-[280px] items-center justify-center" aria-label="Carregando página">
+    <div className="flex items-center gap-3 rounded-full border border-border bg-card px-4 py-2 text-xs text-muted-foreground shadow-sm">
+      <span className="h-2 w-2 animate-pulse rounded-full bg-primary" />
+      Carregando
+    </div>
   </div>
 );
 
-// Layout component for pages with sidebar
 const LayoutWithSidebar = () => {
   const location = useLocation();
   const isAIChatPage = location.pathname === "/ai-chat";
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="min-h-dvh bg-background">
       <Sidebar />
-      <main className="flex-1 pl-20 h-screen overflow-hidden">
+      <main className="flex h-dvh flex-col overflow-hidden pt-16 md:pl-20 md:pt-0 lg:pl-64">
         {isAIChatPage ? (
-          <Suspense fallback={<PageFallback />}>
-            <Outlet />
-          </Suspense>
-        ) : (
-          <ScrollArea className="h-full">
+          <div className="flex min-h-0 flex-1 flex-col">
             <Suspense fallback={<PageFallback />}>
               <Outlet />
             </Suspense>
-          </ScrollArea>
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <Suspense fallback={<PageFallback />}>
+              <Outlet />
+            </Suspense>
+          </div>
         )}
       </main>
     </div>
@@ -89,10 +91,10 @@ const LayoutWithSidebar = () => {
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <ThemeProvider defaultTheme="dark" attribute="class" enableSystem={false}>
+    <ThemeProvider defaultTheme="light" attribute="class" enableSystem={false}>
       <TooltipProvider>
         <Sonner />
-        <BrowserRouter>
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
           <AppModeProvider>
             <HiddenInfoProvider>
               <Suspense fallback={<PageFallback />}>

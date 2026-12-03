@@ -15,7 +15,7 @@ export const SearchBar = ({ searchTerm, onSearchChange }: SearchBarProps) => {
         placeholder="Buscar impressoras..."
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="pl-10 h-9 rounded-xl bg-card border-border transition-smooth focus-visible:ring-primary/40"
+        className="h-11 rounded-xl border-border bg-card pl-10 shadow-sm transition-smooth placeholder:text-muted-foreground/80 focus-visible:ring-primary/25"
       />
     </div>
   );

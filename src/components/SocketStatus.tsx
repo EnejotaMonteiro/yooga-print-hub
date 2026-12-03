@@ -1,58 +1,36 @@
-import { useEffect, useState } from "react";
 import { Wifi, WifiOff } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+
+import { cn } from "@/lib/utils";
 
 export const SocketStatus = () => {
-  const [isOnline, setIsOnline] = useState<boolean | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const checkSocketStatus = async () => {
-      try {
-        const response = await fetch('https://socket-prod.yooga.com.br/');
-        const data = await response.json();
-        
-        setIsOnline(data.message === "Socket server is up!");
-      } catch (error) {
-        console.error('Erro ao verificar status do socket:', error);
-        setIsOnline(false);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    checkSocketStatus();
-    
-    // Verificar a cada 30 segundos
-    const interval = setInterval(checkSocketStatus, 30000);
-    
-    return () => clearInterval(interval);
-  }, []);
-
-  if (loading) {
-    return null;
-  }
+  const { data: isOnline, isPending } = useQuery({
+    queryKey: ["socket-status"],
+    queryFn: async ({ signal }) => {
+      const response = await fetch("https://socket-prod.yooga.com.br/", { signal });
+      if (!response.ok) throw new Error("Socket indisponível");
+      const data = await response.json();
+      return data.message === "Socket server is up!";
+    },
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: 1,
+  });
 
   return (
     <div
-      className={`px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 transition-all duration-300 ease-in-out cursor-pointer
-        ${isOnline
-          ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700'
-          : 'bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700'
-        }
-        hover:scale-105 hover:shadow-xl
-      `}
+      className="inline-flex h-11 items-center gap-2 rounded-xl border border-border bg-card/60 px-3 text-xs font-medium text-muted-foreground"
+      title="Status do servidor de impressão"
+      aria-live="polite"
     >
-      {isOnline ? (
-        <>
-          <Wifi className="w-5 h-5 text-white" />
-          <span className="text-white font-semibold">Socket ON</span>
-        </>
-      ) : (
-        <>
-          <WifiOff className="w-5 h-5 text-white" />
-          <span className="text-white font-semibold">Socket OFF</span>
-        </>
-      )}
+      <span
+        className={cn(
+          "h-2 w-2 rounded-full",
+          isPending ? "animate-pulse bg-muted-foreground" : isOnline ? "bg-success" : "bg-warning"
+        )}
+      />
+      {isOnline ? <Wifi className="h-4 w-4" /> : <WifiOff className="h-4 w-4" />}
+      <span>{isPending ? "Verificando socket" : isOnline ? "Socket online" : "Socket offline"}</span>
     </div>
   );
 };

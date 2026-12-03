@@ -17,7 +17,7 @@ export function AppModeToggle() {
           variant="ghost"
           size="icon"
           onClick={toggleMode}
-          className="text-white hover:bg-white/20"
+          className="text-muted-foreground hover:bg-secondary hover:text-foreground"
         >
           {isFiscalMode ? (
             <Printer className="h-[1.2rem] w-[1.2rem]" />
